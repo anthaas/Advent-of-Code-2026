@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 
-from collections import Counter
 import math
+from collections import Counter
 
-with open('input.txt') as f:
-    input = f.read().splitlines()
+with open("input.txt") as f:
+    numbers = [int(line) for line in f]
 
-sorted_by_occurence = [int(i[0]) for i in Counter(input).most_common()]
-print(math.prod(sorted_by_occurence[:3]))
-print(math.prod(sorted_by_occurence[-3:]))
+values_by_frequency = [value for value, _ in Counter(numbers).most_common()]
+print(math.prod(values_by_frequency[:3]))
+print(math.prod(values_by_frequency[-3:]))
