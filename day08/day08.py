@@ -1,6 +1,20 @@
 #!/usr/bin/env python3
 
 
+def char_at(text: str, p: int) -> str:
+    if p < len(text):
+        return text[p]
+    step = 1
+    while len(text) + step * (step + 1) // 2 <= p:
+        step += 1
+    offset = p - (len(text) + (step - 1) * step // 2)
+    return char_at(text, 2 * step - 2 - offset)
+
+
+def password(text: str, start: int, length: int) -> str:
+    return "".join(char_at(text, p) for p in range(start, start + length))
+
+
 def main() -> None:
     with open("input.txt") as f:
         text, start, length = (
@@ -8,15 +22,9 @@ def main() -> None:
         )
 
     start = int(start) - 1
-    end = start + int(length)
-
-    step = 1
-    while len(text) < end:
-        substr = text[step - 1 : 2 * step - 1]
-        text += substr[::-1]
-        step += 1
-
-    print(text[start:end])
+    length = int(length)
+    print(password(text, start, length))
+    print(password(text, start + 100000000000000, length))
 
 
 if __name__ == "__main__":
