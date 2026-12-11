@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 
-INIT_ACC = 2026
 OPERATIONS = {
     "+": lambda x, y: x + y,
     "-": lambda x, y: x - y,
@@ -22,14 +21,18 @@ def evaluate(acc: int, instruction: list[str]) -> int:
     return OPERATIONS[op](value(left, acc), value(right, acc))
 
 
+def run(init_acc: int, instructions: list[list[str]]) -> int:
+    acc = init_acc
+    for instruction in instructions:
+        acc = evaluate(acc, instruction)
+    return acc
+
+
 def main() -> None:
     with open("input.txt") as f:
         instructions = [line.split()[2:] for line in f if line.strip()]
 
-    acc = INIT_ACC
-    for instruction in instructions:
-        acc = evaluate(acc, instruction)
-    print(acc)
+    print(run(2026, instructions))
 
 
 if __name__ == "__main__":
