@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 
+import numpy as np
+
 
 class Status:
     RESOLVED = "RESOLVED"
@@ -52,14 +54,8 @@ class Location:
             return "Unknown Location status"
 
 
-def main() -> None:
-    with open("input.txt") as f:
-        locations = {
-            loc.label: loc
-            for loc in (Location(line.strip()) for line in f if line.strip())
-        }
-
-    wanted_location = "SHOVEL"
+def find_location(wanted_location: str, definitions: list[Location]) -> None:
+    locations = {loc.label: loc for loc in definitions}
 
     while locations[wanted_location].status != Status.RESOLVED:
         progress = False
@@ -83,6 +79,51 @@ def main() -> None:
             return
 
     print(locations[wanted_location])
+
+
+def solve_positions(definitions: list[Location]) -> dict[str, np.ndarray]:
+    labels = set()
+    for loc in definitions:
+        labels.add(loc.label)
+        if loc.status == Status.RELATIVE:
+            labels.add(loc.relative_label)
+        elif loc.status == Status.BETWEEN:
+            labels.update(loc.between_labels)
+    index = {label: i for i, label in enumerate(labels)}
+
+    A = np.zeros((len(definitions), len(index)))
+    B = np.zeros((len(definitions), 2))  # columns for x and y
+    for row, loc in enumerate(definitions):
+        if loc.status == Status.RESOLVED:
+            # A = (x, y)
+            A[row, index[loc.label]] = 1
+            B[row] = loc.x, loc.y
+        elif loc.status == Status.RELATIVE:
+            # A - B = (dx, dy)
+            A[row, index[loc.label]] += 1
+            A[row, index[loc.relative_label]] -= 1
+            B[row] = loc.x, loc.y
+        elif loc.status == Status.BETWEEN:
+            # 2A - B - C = 0
+            A[row, index[loc.label]] += 2
+            for label in loc.between_labels:
+                A[row, index[label]] -= 1
+
+    solution = np.linalg.lstsq(A, B, rcond=None)[0]
+    return {label: solution[i] for label, i in index.items()}
+
+
+def load(path: str) -> list[Location]:
+    with open(path) as f:
+        return [Location(line.strip()) for line in f if line.strip()]
+
+
+def main() -> None:
+    find_location("SHOVEL", load("input.txt"))
+
+    values = solve_positions(load("input.txt"))
+    x, y = values["X"]
+    print(f"X is at [{round(x)},{round(y)}]")
 
 
 if __name__ == "__main__":
